@@ -3,7 +3,7 @@
 esbirka.py — dotazy na e-Sbírku (zákony a jejich časová znění).
 
 Zdroj dat:
-  1. Veřejné API s klíčem   https://api.e-sbirka.gov.cz   (klíč v ~/.claude/esbirka.env)
+  1. Veřejné API s klíčem   https://api.e-sbirka.gov.cz   (klíč v env souboru, viz ENV_CANDIDATES)
   2. Veřejná cache portálu  https://e-sbirka.gov.cz/sbr-cache  (bez klíče, stejná data)
 
 Bez klíče se použije cache portálu; s klíčem API. Volbu lze vynutit --base / --verejne.
@@ -39,7 +39,13 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-ENV_FILE = os.path.expanduser("~/.claude/esbirka.env")
+ENV_CANDIDATES = [
+    os.path.expanduser(os.environ.get("ESBIRKA_ENV_FILE", "")),
+    os.path.expanduser("~/.config/esbirka/esbirka.env"),
+    os.path.expanduser(os.path.join("~", ".claude", "esbirka.env")),
+]
+ENV_FILE = next((p for p in ENV_CANDIDATES if p and os.path.exists(p)),
+                ENV_CANDIDATES[0] or ENV_CANDIDATES[1])
 CACHE_DIR = os.path.expanduser("~/.cache/esbirka")
 API_BASE = "https://api.e-sbirka.gov.cz"
 PUBLIC_BASE = "https://e-sbirka.gov.cz/sbr-cache"

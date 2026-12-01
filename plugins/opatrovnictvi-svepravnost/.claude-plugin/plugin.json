@@ -5,8 +5,7 @@
   "description": "Czech legal capacity and guardianship practice skill - limitation of legal capacity and its review, supportive measures (assistance in decision-making, representation by a household member, advance directive), guardianship of adults and its supervision, guardian's duties and court approvals, public guardians, detention in health-care facilities, protection of vulnerable adults, dementia and estate planning on top of SLV case law, e-Sbírka and Sagasu.",
   "icon": "./icon.svg",
   "author": {
-    "name": "JUDr. Vojtěch Říha, Ph.D.",
-    "email": "vriha@ak-rihova.cz"
+    "name": "JUDr. Vojtěch Říha, Ph.D."
   },
   "keywords": [
     "svéprávnost",
@@ -23,7 +22,7 @@
     "czech",
     "legal"
   ],
-  "license": "PROPRIETARY",
+  "license": "Apache-2.0",
   "tags": [
     "legal",
     "czech",

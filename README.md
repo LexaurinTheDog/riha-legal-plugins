@@ -1,25 +1,24 @@
 <img src="icon.svg" width="56" alt="">
 
-# riha-legal-plugins — varianta SLV, e-Sbírka a Sagasu
+# riha-legal-plugins — varianta pro LAWOSS
 
-Marketplace pluginů pro Claude Code zaměřených na českou advokátní praxi. Tato větev (`slv-esbirka-sagasu`) obsahuje **50 oborových právních skillů** a orchestrátor, které místo databáze CODEXIS pracují s veřejně dostupnými zdroji:
+Marketplace pluginů pro LAWOSS zaměřených na českou advokátní praxi. Tato větev (`lawoss`) obsahuje **50 oborových právních skillů**, orchestrátor `legal-general-cee` a zdrojový plugin `zdroje-slv`. Skilly pracují s veřejně dostupnými zdroji:
 
 - **SLV (Salvia)** — MCP server `https://mcp.slv.cz`: judikatura NS, NSS, ÚS, obecných soudů a insolvenčního rejstříku, vyhledání předpisů. Rozhodnutí se hledají přímo podle citovaného ustanovení (`reg_num`/`reg_year`/`reg_par`) a citační graf (`citedBy`) ukáže pozdější odklon či sjednocení.
 - **e-Sbírka** — skill `esbirka`: úřední znění předpisu účinné k rozhodnému dni, historie znění, rozdíly mezi zněními, novely a nálezy ÚS. Bez API klíče funguje přes veřejnou cache portálu.
 - **Sagasu** — MCP server `https://sagasu.slv.cz`: ARES a obchodní rejstřík vč. zaniklých subjektů, sbírka listin, ISIR s plným textem dokumentů, datové schránky, DPH, advokáti ČAK/SAK a kalkulačky úroku z prodlení, odměny advokáta a soudního poplatku.
 
-Hlavní větev `main` obsahuje verzi pro aplikaci CODEXIS® AI, větev `cowork-evolio` verzi pro Evolio Cowork. Texty této větve generuje `slv/build.py` z `main`; ruční úpravy v `plugins/*/skills/*/SKILL.md` by další build přepsal.
+Větev generuje `slv/build.py --target lawoss` z větve `slv-esbirka-sagasu`; ruční úpravy v `plugins/` a v tomto README by další build přepsal. Shodu stromu s generátorem ověří `python3 slv/build.py --target lawoss --check`.
 
-## Instalace
+## Import do LAWOSS
 
-```
-/plugin marketplace add LexaurinTheDog/riha-legal-plugins@slv-esbirka-sagasu
-/plugin install zdroje-slv@riha-legal-plugins
-/plugin install legal-general-cee@riha-legal-plugins
-/plugin install insolvencni-pravo@riha-legal-plugins
-```
+1. V LAWOSS otevřete Nastavení → Integrace a zvolte import z GitHubu.
+2. Zadejte URL `https://github.com/LexaurinTheDog/riha-legal-plugins` a ref `lawoss`.
+3. Vyberte všech 52 pluginů: `zdroje-slv`, `legal-general-cee` a 50 oborových.
+4. Po importu přihlaste konektory `slv` a `sagasu` přes OAuth (Sagasu přes Google účet). SLV má v základu limit volání (viz mcp.slv.cz); Sagasu je od června 2026 zdarma.
+5. Volitelný API klíč e-Sbírky patří do souboru `~/.config/esbirka/esbirka.env` (`ESBIRKA_API_KEY=…`, chmod 600) nebo do souboru určeného proměnnou `ESBIRKA_ENV_FILE`. Bez klíče skill používá veřejnou cache portálu.
 
-Plugin `zdroje-slv` je povinný základ: obsahuje skill `esbirka` a připojení obou MCP serverů. Po instalaci spusťte `/mcp` a u serverů `slv` a `sagasu` dokončete přihlášení (Sagasu přes Google účet). SLV má v základu limit volání (viz mcp.slv.cz); Sagasu je od června 2026 zdarma. Volitelný API klíč e-Sbírky patří do `~/.claude/esbirka.env` (`ESBIRKA_API_KEY=…`, chmod 600).
+Nástroje konektorů jsou v LAWOSS dostupné uvnitř nástroje `execute`; skilly je uvádějí holým jménem (`search_decisions`, `firma_vyhledat`).
 
 ## Pluginy
 
@@ -119,44 +118,6 @@ Každý skill je samostatný pracovní postup pro jeden obor: ví, které předp
 |---|---|---|
 | `pracovni-pravo` | Pracovní právo | 262/2006 Sb., 89/2012 Sb., 435/2004 Sb. |
 | `socialni-zabezpeceni` | Sociální zabezpečení | 155/1995 Sb., 582/1991 Sb., 187/2006 Sb. |
-
-### `lhutnik` — lhůty a termíny z jednání
-
-Řeší konkrétní selhání advokátní praxe: poznámka z jednací síně vznikne, ale nikdy se z ní nestane termín s budíkem. Skill `/jednani` proto **záchyt a převod na termín spojuje do jednoho úkonu** — každý postup, kde je „zapsat" a „zanést do lhůtníku" odděleně, selhává na tom druhém kroku.
-
-Z volných poznámek po jednání vytáhne lhůty a termín dalšího jednání, spočítá konce lhůt, předloží souhrn ke schválení a založí události v kalendáři s upomínkami.
-
-**Dvě věci, kterými se liší od běžného lhůtníku:**
-
-- Hlídá lhůty **všech stran a soudu**, ne jen vlastní. Zmeškaná lhůta protistrany je procesní příležitost — u lhůty protistrany zakládá i kontrolu den po jejím uplynutí.
-- **Nehádá.** Nevyplývá-li z poznámek jednoznačně rozhodná skutečnost nebo délka lhůty, zeptá se a raději nezaloží nic. Chybný termín v kalendáři je horší než žádný, protože vypadá jako ohlídaný.
-
-#### Kalkulátor lhůt
-
-Součástí je `lhuta.py`, použitelný i samostatně:
-
-```bash
-python3 skills/jednani/lhuta.py 2026-02-02 30d
-python3 skills/jednani/lhuta.py 2026-10-18 30d --json
-```
-
-Implementuje **§ 57 o. s. ř.**: běh od následujícího dne po rozhodné skutečnosti; u lhůt podle týdnů, měsíců a let shoda označení dne (není-li takový den v měsíci, poslední den měsíce); připadne-li konec na sobotu, neděli nebo svátek, posun na nejblíže následující pracovní den. Svátky dle z. č. 245/2000 Sb. včetně pohyblivých Velikonoc (Meeusův algoritmus), takže výpočet nezastará.
-
-```
-$ python3 lhuta.py 2026-10-18 30d
-Rozhodná skutečnost:  2026-10-18  (neděle)
-Lhůta běží od:        2026-10-19  (pondělí)
-POSLEDNÍ DEN LHŮTY:   2026-11-18  (středa)
-  (posunuto z 2026-11-17 — svátek)
-```
-
-Podporuje `Nd` / `Nt` / `Nm` / `Nr` — dny, týdny, měsíce, roky.
-
-#### Konfigurace
-
-Prostředí-specifická nastavení jsou v tabulce „Konfigurace" na začátku `SKILL.md` — kalendář, časové pásmo, JID chatu se sebou pro záchyt z mobilu, kam ukládat záznam, intervaly upomínek. Tělo skillu je na nich nezávislé, takže nasazení jinam znamená upravit jen tuhle tabulku.
-
-Výchozí zápis termínů používá [`gog`](https://github.com/steipete/gogcli) (Google Kalendář). Není-li k dispozici, skill se zeptá, kam termíny zapsat.
 
 ## Upozornění
 

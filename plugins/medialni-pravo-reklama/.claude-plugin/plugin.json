@@ -5,8 +5,7 @@
   "description": "Czech media and advertising law practice skill - press law and right of reply, broadcasting and on-demand audiovisual services regulation, advertising regulation including pharmaceuticals, alcohol, tobacco, gambling and food, misleading and comparative advertising, unfair commercial practices and consumer protection, influencer marketing, defamation and personality rights versus freedom of expression, journalists' source protection, Digital Services Act and European Media Freedom Act, direct marketing and spam on top of SLV case law, e-Sbírka and Sagasu.",
   "icon": "./icon.svg",
   "author": {
-    "name": "JUDr. Vojtěch Říha, Ph.D.",
-    "email": "vriha@ak-rihova.cz"
+    "name": "JUDr. Vojtěch Říha, Ph.D."
   },
   "keywords": [
     "mediální právo",
@@ -28,7 +27,7 @@
     "czech",
     "legal"
   ],
-  "license": "PROPRIETARY",
+  "license": "Apache-2.0",
   "tags": [
     "legal",
     "czech",

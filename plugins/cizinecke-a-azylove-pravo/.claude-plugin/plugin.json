@@ -5,8 +5,7 @@
   "description": "Czech immigration and asylum practice skill - visas, long-term and permanent residence, employee and blue cards, EU citizens and family members, expulsion and detention, international protection, temporary protection, citizenship and employment of foreigners on top of SLV case law, e-Sbírka and Sagasu.",
   "icon": "./icon.svg",
   "author": {
-    "name": "JUDr. Vojtěch Říha, Ph.D.",
-    "email": "vriha@ak-rihova.cz"
+    "name": "JUDr. Vojtěch Říha, Ph.D."
   },
   "keywords": [
     "cizinecké právo",
@@ -21,7 +20,7 @@
     "czech",
     "legal"
   ],
-  "license": "PROPRIETARY",
+  "license": "Apache-2.0",
   "tags": [
     "legal",
     "czech",

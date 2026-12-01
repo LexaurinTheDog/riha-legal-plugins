@@ -5,8 +5,7 @@
   "description": "Czech IT law and cybersecurity practice skill - software development and licensing contracts, SaaS and cloud, IT outsourcing and SLA, open source, NIS2 and the new Cybersecurity Act, regulated entities and incident reporting, DORA, security breach liability, e-commerce platforms and DSA, electronic signatures and eIDAS, data localisation on top of SLV case law, e-Sbírka and Sagasu.",
   "icon": "./icon.svg",
   "author": {
-    "name": "JUDr. Vojtěch Říha, Ph.D.",
-    "email": "vriha@ak-rihova.cz"
+    "name": "JUDr. Vojtěch Říha, Ph.D."
   },
   "keywords": [
     "IT právo",
@@ -24,7 +23,7 @@
     "czech",
     "legal"
   ],
-  "license": "PROPRIETARY",
+  "license": "Apache-2.0",
   "tags": [
     "legal",
     "czech",

@@ -5,8 +5,7 @@
   "description": "Czech education law practice skill - school admissions and appeals, catchment areas, special educational needs and support measures, school discipline and expulsion, bullying and safety, teachers' employment under the pedagogical staff act, school as a legal entity and its founder, school inspection, tuition and fees, universities and student status on top of SLV case law, e-Sbírka and Sagasu.",
   "icon": "./icon.svg",
   "author": {
-    "name": "JUDr. Vojtěch Říha, Ph.D.",
-    "email": "vriha@ak-rihova.cz"
+    "name": "JUDr. Vojtěch Říha, Ph.D."
   },
   "keywords": [
     "školský zákon",
@@ -24,7 +23,7 @@
     "czech",
     "legal"
   ],
-  "license": "PROPRIETARY",
+  "license": "Apache-2.0",
   "tags": [
     "legal",
     "czech",

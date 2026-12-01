@@ -5,8 +5,7 @@
   "description": "Czech insolvency law practice skill - creditor claims, claim review and denial, incidental disputes, debt relief, bankruptcy, moratorium and ISIR workflow on top of SLV case law, e-Sbírka and Sagasu.",
   "icon": "./icon.svg",
   "author": {
-    "name": "JUDr. Vojtěch Říha, Ph.D.",
-    "email": "vriha@ak-rihova.cz"
+    "name": "JUDr. Vojtěch Říha, Ph.D."
   },
   "keywords": [
     "insolvence",
@@ -19,7 +18,7 @@
     "czech",
     "legal"
   ],
-  "license": "PROPRIETARY",
+  "license": "Apache-2.0",
   "tags": [
     "legal",
     "czech",

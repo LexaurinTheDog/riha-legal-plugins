@@ -5,8 +5,7 @@
   "description": "Czech public procurement and subsidies practice skill - procurement regimes and procedures under ZZVZ, objections and ÚOHS review, contract changes, subsidy conditions, irregularities, budget discipline breaches and audits of public bodies on top of SLV case law, e-Sbírka and Sagasu.",
   "icon": "./icon.svg",
   "author": {
-    "name": "JUDr. Vojtěch Říha, Ph.D.",
-    "email": "vriha@ak-rihova.cz"
+    "name": "JUDr. Vojtěch Říha, Ph.D."
   },
   "keywords": [
     "veřejné zakázky",
@@ -21,7 +20,7 @@
     "czech",
     "legal"
   ],
-  "license": "PROPRIETARY",
+  "license": "Apache-2.0",
   "tags": [
     "legal",
     "czech",

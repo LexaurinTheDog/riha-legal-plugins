@@ -1,6 +1,6 @@
 # e-Sbírka skill — průvodce pro agenty
 
-Tento dokument je určen AI agentům a automatizacím (Claude Code, Codex, vlastní skripty, n8n), které mají
+Tento dokument je určen AI agentům a automatizacím (LAWOSS, Codex, vlastní skripty, n8n), které mají
 odpovídat na otázky o znění českých právních předpisů. Popisuje, kdy skill použít, jaké příkazy volat,
 jak číst výstup a jak formulovat odpověď pro právníka. Uživatelská dokumentace je v `README.md`,
 katalog REST endpointů v `reference/api.md`.
@@ -25,7 +25,7 @@ doplněk, e-Sbírka je úřední zdroj a má přednost.
 python3 <adresář skillu>/scripts/esbirka.py <příkaz> [argumenty]
 ```
 
-Skript nepotřebuje žádné závislosti ani proměnné prostředí. Klíč čte z `~/.claude/esbirka.env`; není-li,
+Skript nepotřebuje žádné závislosti ani proměnné prostředí. Klíč čte ze souboru z `ESBIRKA_ENV_FILE`, jinak z `~/.config/esbirka/esbirka.env`; není-li,
 běží proti veřejné cache portálu se stejnými daty. Nikdy klíč nevypisuj, neloguj ani nepřenášej jinam.
 
 Každý příkaz umí strojově čitelný výstup: `--json` (search, info, zneni, obsah, diff, souvislosti, castka)

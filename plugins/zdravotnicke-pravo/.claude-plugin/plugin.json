@@ -5,8 +5,7 @@
   "description": "Czech medical and health law practice skill - patient rights and informed consent, medical records, malpractice and personal injury claims, complaints and disciplinary proceedings, public health insurance coverage, providers' licensing and compliance on top of SLV case law, e-Sbírka and Sagasu.",
   "icon": "./icon.svg",
   "author": {
-    "name": "JUDr. Vojtěch Říha, Ph.D.",
-    "email": "vriha@ak-rihova.cz"
+    "name": "JUDr. Vojtěch Říha, Ph.D."
   },
   "keywords": [
     "zdravotnické právo",
@@ -21,7 +20,7 @@
     "czech",
     "legal"
   ],
-  "license": "PROPRIETARY",
+  "license": "Apache-2.0",
   "tags": [
     "legal",
     "czech",

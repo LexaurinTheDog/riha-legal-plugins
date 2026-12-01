@@ -20,8 +20,8 @@ Skill odpovídá na otázky typu:
 
 | Co | Kde |
 |---|---|
-| API klíč (volitelný) | `~/.claude/esbirka.env`, řádek `ESBIRKA_API_KEY=…` (chmod 600, mimo repozitář) |
-| Skript | `scripts/esbirka.py` v adresáři tohoto skillu (base directory, kterou Claude Code sdělí při načtení skillu) |
+| API klíč (volitelný) | soubor z `ESBIRKA_ENV_FILE`, jinak `~/.config/esbirka/esbirka.env`, řádek `ESBIRKA_API_KEY=…` (chmod 600, mimo repozitář) |
+| Skript | `scripts/esbirka.py` v adresáři tohoto skillu (base directory, kterou hostitel sdělí při načtení skillu) |
 | Lokální cache stránek textu | `~/.cache/esbirka/` (7 dní; smazat při podezření na zastaralý text) |
 
 Zdroj dat vybírá skript sám:
@@ -35,6 +35,8 @@ záložní varianty, funkční si zapamatuje a jinak přepne na veřejnou cache.
 Napevno lze způsob zadat řádkem `ESBIRKA_AUTH=header:esel-api-access-key` v env souboru.
 
 Skript používá pouze standardní knihovnu Pythonu 3 – žádné závislosti.
+
+**Spouštění.** Skript spouštěj nástrojem hostitele pro příkazový řádek: `python3 <adresář skillu>/scripts/esbirka.py …` (v LAWOSS je to `legalwork_shell`). Není-li shell dostupný, načti veřejná data přímo z `https://e-sbirka.gov.cz/sbr-cache/...` (cesty viz `reference/api.md`; v LAWOSS uvnitř nástroje `execute`).
 
 ## Identifikace předpisu
 

@@ -1,12 +1,57 @@
 {
+  "uuid": "91100802-dd25-4592-9242-add64572e16f",
   "name": "zdroje-slv",
   "version": "1.0.0",
   "description": "Legal sources for the Czech practice skills: SLV (Salvia) case law and legislation MCP, Sagasu registries and legal calculators MCP, and the e-Sbírka skill for official statute versions at a given date.",
+  "icon": "./icon.svg",
   "author": {
-    "name": "JUDr. Vojtěch Říha, Ph.D.",
-    "email": "vriha@ak-rihova.cz"
+    "name": "JUDr. Vojtěch Říha, Ph.D."
   },
-  "keywords": ["e-Sbírka", "judikatura", "SLV", "Salvia", "Sagasu", "ARES", "ISIR", "czech", "legal"],
-  "license": "PROPRIETARY",
+  "keywords": [
+    "e-Sbírka",
+    "judikatura",
+    "SLV",
+    "Salvia",
+    "Sagasu",
+    "ARES",
+    "ISIR",
+    "czech",
+    "legal"
+  ],
+  "license": "Apache-2.0",
+  "tags": [
+    "legal",
+    "czech",
+    "sources"
+  ],
+  "i18n": {
+    "cs": {
+      "displayName": "Zdroje: SLV, e-Sbírka a Sagasu",
+      "description": "Prameny pro české právní skilly: judikatura a předpisy ze SLV (Salvia), úřední znění předpisů k rozhodnému dni z e-Sbírky a rejstříky, insolvence a kalkulačky ze Sagasu.",
+      "tagLabels": {
+        "legal": "Právo",
+        "czech": "Česko",
+        "sources": "Zdroje"
+      }
+    },
+    "sk": {
+      "displayName": "Zdroje: SLV, e-Sbírka a Sagasu",
+      "description": "Pramene pre české právne skilly: judikatúra a predpisy zo SLV (Salvia), úradné znenie predpisov k rozhodnému dňu z e-Sbírky a registre, insolvencie a kalkulačky zo Sagasu.",
+      "tagLabels": {
+        "legal": "Právo",
+        "czech": "Česko",
+        "sources": "Zdroje"
+      }
+    },
+    "en": {
+      "displayName": "Sources: SLV, e-Sbírka and Sagasu",
+      "description": "Sources for the Czech legal skills: case law and legislation from SLV (Salvia), official statute versions at a given date from e-Sbírka, and registries, insolvency data and calculators from Sagasu.",
+      "tagLabels": {
+        "legal": "Law",
+        "czech": "Czech Republic",
+        "sources": "Sources"
+      }
+    }
+  },
   "skills": "./skills"
 }

@@ -5,8 +5,7 @@
   "description": "Czech cross-border private law practice skill - jurisdiction and applicable law under EU regulations and the Czech PIL Act, service and evidence abroad, recognition and enforcement of foreign judgments and arbitral awards, legalisation of documents, drafting choice-of-law and forum clauses on top of SLV case law, e-Sbírka and Sagasu.",
   "icon": "./icon.svg",
   "author": {
-    "name": "JUDr. Vojtěch Říha, Ph.D.",
-    "email": "vriha@ak-rihova.cz"
+    "name": "JUDr. Vojtěch Říha, Ph.D."
   },
   "keywords": [
     "mezinárodní právo soukromé",
@@ -22,7 +21,7 @@
     "czech",
     "legal"
   ],
-  "license": "PROPRIETARY",
+  "license": "Apache-2.0",
   "tags": [
     "legal",
     "czech",

@@ -5,8 +5,7 @@
   "description": "Czech contract law practice skill - contract review and deficiency analysis, drafting and revision under the Civil Code (89/2012 Sb.), B2B/B2C/public-sector regimes on top of SLV case law, e-Sbírka and Sagasu.",
   "icon": "./icon.svg",
   "author": {
-    "name": "JUDr. Vojtěch Říha, Ph.D.",
-    "email": "vriha@ak-rihova.cz"
+    "name": "JUDr. Vojtěch Říha, Ph.D."
   },
   "keywords": [
     "smlouva",
@@ -19,7 +18,7 @@
     "czech",
     "legal"
   ],
-  "license": "PROPRIETARY",
+  "license": "Apache-2.0",
   "tags": [
     "legal",
     "czech",

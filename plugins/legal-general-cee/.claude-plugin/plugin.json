@@ -5,8 +5,7 @@
   "description": "General Czech legal specialist and orchestrator - routes general and multi-area matters to the 50 specialist skills, delegates separable questions, verifies sources and merges one result on top of SLV case law, e-Sbírka and Sagasu.",
   "icon": "./icon.svg",
   "author": {
-    "name": "JUDr. Vojtěch Říha, Ph.D.",
-    "email": "vriha@ak-rihova.cz"
+    "name": "JUDr. Vojtěch Říha, Ph.D."
   },
   "keywords": [
     "orchestrace",
@@ -16,7 +15,7 @@
     "czech",
     "legal"
   ],
-  "license": "PROPRIETARY",
+  "license": "Apache-2.0",
   "tags": [
     "legal",
     "czech",

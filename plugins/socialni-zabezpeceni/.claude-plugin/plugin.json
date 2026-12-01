@@ -5,8 +5,7 @@
   "description": "Czech social security law practice skill - old-age, invalidity and survivors' pensions, sickness and maternity benefits, state social support and assistance in material need, disability allowances and care allowance, social insurance contributions and penalties, appeals against ČSSZ and labour office decisions, medical assessment review, EU coordination of social security on top of SLV case law, e-Sbírka and Sagasu.",
   "icon": "./icon.svg",
   "author": {
-    "name": "JUDr. Vojtěch Říha, Ph.D.",
-    "email": "vriha@ak-rihova.cz"
+    "name": "JUDr. Vojtěch Říha, Ph.D."
   },
   "keywords": [
     "důchod",
@@ -24,7 +23,7 @@
     "czech",
     "legal"
   ],
-  "license": "PROPRIETARY",
+  "license": "Apache-2.0",
   "tags": [
     "legal",
     "czech",

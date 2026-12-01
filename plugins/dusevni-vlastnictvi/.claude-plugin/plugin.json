@@ -5,8 +5,7 @@
   "description": "Czech intellectual property practice skill - copyright and software, employee and commissioned works, licences, trade marks, patents, utility and industrial designs, domain names, trade secrets, enforcement and ÚPV proceedings on top of SLV case law, e-Sbírka and Sagasu.",
   "icon": "./icon.svg",
   "author": {
-    "name": "JUDr. Vojtěch Říha, Ph.D.",
-    "email": "vriha@ak-rihova.cz"
+    "name": "JUDr. Vojtěch Říha, Ph.D."
   },
   "keywords": [
     "duševní vlastnictví",
@@ -20,7 +19,7 @@
     "czech",
     "legal"
   ],
-  "license": "PROPRIETARY",
+  "license": "Apache-2.0",
   "tags": [
     "legal",
     "czech",

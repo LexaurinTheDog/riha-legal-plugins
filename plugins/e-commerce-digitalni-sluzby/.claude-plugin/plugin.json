@@ -5,8 +5,7 @@
   "description": "Czech e-commerce and digital-services practice skill - online shops and distance contracts, consumer information duties and the 14-day withdrawal, terms and conditions, sale of goods and digital content conformity and warranty, complaints handling and ADR, unfair commercial practices and price-reduction rules, online marketplaces and platform obligations under the DSA and P2B, cookies and direct marketing, payment services and chargebacks, product safety, accessibility, cross-border sales, jurisdiction and VAT OSS on top of SLV case law, e-Sbírka and Sagasu.",
   "icon": "./icon.svg",
   "author": {
-    "name": "JUDr. Vojtěch Říha, Ph.D.",
-    "email": "vriha@ak-rihova.cz"
+    "name": "JUDr. Vojtěch Říha, Ph.D."
   },
   "keywords": [
     "e-shop",
@@ -24,7 +23,7 @@
     "czech",
     "legal"
   ],
-  "license": "PROPRIETARY",
+  "license": "Apache-2.0",
   "tags": [
     "legal",
     "czech",

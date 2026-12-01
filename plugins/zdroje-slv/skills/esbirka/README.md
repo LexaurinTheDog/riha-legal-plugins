@@ -23,7 +23,7 @@ Typické otázky:
 
 | Soubor | Účel |
 |---|---|
-| `SKILL.md` | Instrukce pro Claude Code (kdy skill použít, postup, pravidla citace) |
+| `SKILL.md` | Instrukce pro agenta (kdy skill použít, postup, pravidla citace) |
 | `AGENTS.md` | Průvodce pro jiné agenty a automatizace: rozhodovací strom, recepty, tvar výstupů, chyby |
 | `README.md` | Tento soubor — dokumentace pro člověka |
 | `scripts/esbirka.py` | CLI klient (Python 3.9+, pouze standardní knihovna) |
@@ -33,19 +33,7 @@ Typické otázky:
 
 ## Instalace
 
-Skill je součástí repozitáře `law-skills`. Instalátor repozitáře jej nakopíruje do `~/.claude/skills/esbirka`
-a skript nasymlinkuje jako `~/.claude/esbirka.py`:
-
-```bash
-cd ~/law-skills && git pull && ./install.sh
-```
-
-Ruční instalace bez instalátoru:
-
-```bash
-cp -R esbirka ~/.claude/skills/esbirka
-ln -sfn ~/.claude/skills/esbirka/scripts/esbirka.py ~/.claude/esbirka.py
-```
+V LAWOSS se skill instaluje importem pluginu `zdroje-slv`; skript je pak v `scripts/esbirka.py` v adresáři skillu a spouští se `python3 <adresář skillu>/scripts/esbirka.py …`.
 
 Požadavky: Python 3.9 nebo novější (macOS: `python3` z Xcode Command Line Tools nebo Homebrew stačí),
 přístup na internet k `api.e-sbirka.gov.cz` a `e-sbirka.gov.cz`. Žádné balíčky se neinstalují.
@@ -58,21 +46,21 @@ Klíč přiděluje Ministerstvo vnitra, odbor strategického rozvoje a koordinac
 o registraci odběru dat REST API zaslané datovou schránkou. Odpověď přijde jako dopis s podmínkami užití a klíčem.
 Technická podpora API: esel@spcss.cz.
 
-Klíč uložte do souboru `~/.claude/esbirka.env`:
+Klíč uložte do souboru `~/.config/esbirka/esbirka.env` (adresář vytvořte `mkdir -p ~/.config/esbirka`, jiné umístění určuje proměnná `ESBIRKA_ENV_FILE`):
 
 ```env
 ESBIRKA_API_KEY=<klíč z dopisu MV>
 ```
 
 ```bash
-chmod 600 ~/.claude/esbirka.env
-python3 ~/.claude/esbirka.py diagnose
+chmod 600 ~/.config/esbirka/esbirka.env
+python3 <adresář skillu>/scripts/esbirka.py diagnose
 ```
 
 Očekávaný výstup diagnostiky:
 
 ```
-env soubor: /Users/…/.claude/esbirka.env (existuje)
+env soubor: /Users/…/.config/esbirka/esbirka.env (existuje)
 klíč: nastaven (65 znaků)
 aktivní base: https://api.e-sbirka.gov.cz
   header esel-api-access-key → HTTP 200  …
@@ -110,7 +98,7 @@ text ji smažte nebo použijte `--no-cache`.
 ## Rychlý start
 
 ```bash
-E="python3 $HOME/.claude/esbirka.py"
+E="python3 <adresář skillu>/scripts/esbirka.py"
 
 $E search "insolvenční zákon" --pocet 5
 $E info 182/2006 --k 1.6.2019
@@ -197,7 +185,7 @@ Právně závazné PDF částky vrací příkaz `castka`.
 
 ## Bezpečnost
 
-- Klíč patří pouze do `~/.claude/esbirka.env` s právy 600. Nikdy do repozitáře, do příkladů ani do chatu.
+- Klíč patří pouze do `~/.config/esbirka/esbirka.env` s právy 600. Nikdy do repozitáře, do příkladů ani do chatu.
 - Dopis MV s klíčem (PDF) uložte do správce hesel a odstraňte ze složky Stažené.
 - Skript neodesílá nikam nic kromě dotazů na e-Sbírku; cache v `~/.cache/esbirka/` obsahuje jen veřejné texty předpisů.
 

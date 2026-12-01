@@ -5,18 +5,41 @@
   },
   "plugins": [
     {
+      "uuid": "91100802-dd25-4592-9242-add64572e16f",
       "name": "zdroje-slv",
       "description": "Legal sources for the Czech practice skills: SLV (Salvia) case law and legislation MCP, Sagasu registries and legal calculators MCP, and the e-Sbírka skill for official statute versions at a given date.",
       "source": "./plugins/zdroje-slv",
       "category": "legal",
+      "i18n": {
+        "cs": {
+          "displayName": "Zdroje: SLV, e-Sbírka a Sagasu",
+          "description": "Prameny pro české právní skilly: judikatura a předpisy ze SLV (Salvia), úřední znění předpisů k rozhodnému dni z e-Sbírky a rejstříky, insolvence a kalkulačky ze Sagasu.",
+          "tagLabels": {
+            "legal": "Právo",
+            "czech": "Česko",
+            "sources": "Zdroje"
+          }
+        },
+        "sk": {
+          "displayName": "Zdroje: SLV, e-Sbírka a Sagasu",
+          "description": "Pramene pre české právne skilly: judikatúra a predpisy zo SLV (Salvia), úradné znenie predpisov k rozhodnému dňu z e-Sbírky a registre, insolvencie a kalkulačky zo Sagasu.",
+          "tagLabels": {
+            "legal": "Právo",
+            "czech": "Česko",
+            "sources": "Zdroje"
+          }
+        },
+        "en": {
+          "displayName": "Sources: SLV, e-Sbírka and Sagasu",
+          "description": "Sources for the Czech legal skills: case law and legislation from SLV (Salvia), official statute versions at a given date from e-Sbírka, and registries, insolvency data and calculators from Sagasu.",
+          "tagLabels": {
+            "legal": "Law",
+            "czech": "Czech Republic",
+            "sources": "Sources"
+          }
+        }
+      },
       "icon": "./plugins/zdroje-slv/icon.svg"
-    },
-    {
-      "name": "lhutnik",
-      "description": "Lhůtník pro českou advokátní praxi — ze záznamu z jednání založí hlídané lhůty a termíny v kalendáři; konce lhůt počítá dle § 57 o. s. ř. včetně posunu z víkendů a svátků",
-      "source": "./plugins/lhutnik",
-      "category": "legal",
-      "icon": "./plugins/lhutnik/icon.svg"
     },
     {
       "uuid": "a0e96e0c-6648-41db-9f05-2fe2ce8f9d8d",

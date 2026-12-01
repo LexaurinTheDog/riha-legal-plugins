@@ -5,8 +5,7 @@
   "description": "Czech labour law practice skill - employment contracts, termination and its invalidity, working time and pay, liability, non-compete, agency work, disguised employment and labour disputes under zákoník práce on top of SLV case law, e-Sbírka and Sagasu.",
   "icon": "./icon.svg",
   "author": {
-    "name": "JUDr. Vojtěch Říha, Ph.D.",
-    "email": "vriha@ak-rihova.cz"
+    "name": "JUDr. Vojtěch Říha, Ph.D."
   },
   "keywords": [
     "pracovní právo",
@@ -20,7 +19,7 @@
     "czech",
     "legal"
   ],
-  "license": "PROPRIETARY",
+  "license": "Apache-2.0",
   "tags": [
     "legal",
     "czech",

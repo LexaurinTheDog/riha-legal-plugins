@@ -5,8 +5,7 @@
   "description": "Czech housing law practice skill - residential and commercial leases, termination and eviction, rent and service charges, owners' associations (SVJ), housing cooperatives and short-term rentals on top of SLV case law, e-Sbírka and Sagasu.",
   "icon": "./icon.svg",
   "author": {
-    "name": "JUDr. Vojtěch Říha, Ph.D.",
-    "email": "vriha@ak-rihova.cz"
+    "name": "JUDr. Vojtěch Říha, Ph.D."
   },
   "keywords": [
     "nájem bytu",
@@ -22,7 +21,7 @@
     "czech",
     "legal"
   ],
-  "license": "PROPRIETARY",
+  "license": "Apache-2.0",
   "tags": [
     "legal",
     "czech",

@@ -5,8 +5,7 @@
   "description": "Czech civil procedure practice skill - jurisdiction and venue, drafting claims and petitions, court fees, service and deadlines, evidence and burden of proof, judgments by default and payment orders, interim measures, appeals and extraordinary remedies including admissibility of dovolání, costs of proceedings and attorney tariff, non-contentious proceedings on top of SLV case law, e-Sbírka and Sagasu.",
   "icon": "./icon.svg",
   "author": {
-    "name": "JUDr. Vojtěch Říha, Ph.D.",
-    "email": "vriha@ak-rihova.cz"
+    "name": "JUDr. Vojtěch Říha, Ph.D."
   },
   "keywords": [
     "občanský soudní řád",
@@ -25,7 +24,7 @@
     "czech",
     "legal"
   ],
-  "license": "PROPRIETARY",
+  "license": "Apache-2.0",
   "tags": [
     "legal",
     "czech",
