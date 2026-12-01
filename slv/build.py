@@ -1,15 +1,30 @@
-"""Varianta skillů z plugins/ pro Claude Code nad MCP SLV (Salvia), skillem e-Sbírka a MCP Sagasu.
+"""Generátor variant skillů z plugins/ nad MCP SLV (Salvia), skillem e-Sbírka a MCP Sagasu.
 
-Mění jen: větu o CODEXIS v popisech, oddíl „Výhradní zdrojový režim“, oddíl „### 2a.“ a zbylé zmínky
-o CODEXIS v těle. Zbytek metodiky zůstává 1:1 se zdrojem.
-Zdroj: větev main (plugins/*/skills/*/SKILL.md pro CODEXIS AI). Výstup: plugins/ na větvi slv-esbirka-sagasu.
-Spuštění (na větvi slv-esbirka-sagasu): python3 slv/build.py
+Cíle (registr TARGETS na konci souboru):
+  slv     Claude Code. Zdroj: větev main (plugins/*/skills/*/SKILL.md pro CODEXIS AI). Mění jen větu o CODEXIS
+          v popisech, oddíl „Výhradní zdrojový režim“, oddíl „### 2a.“ a zbylé zmínky o CODEXIS v těle.
+          Výstup: větev slv-esbirka-sagasu.
+  lawoss  LAWOSS. Zdroj: hotový výstup cíle slv (origin/slv-esbirka-sagasu). Odvozuje se textovými náhradami
+          v SKILL.md a dokumentaci, úpravou manifestů a README; plugin lhutnik se vynechá. Výstup: větev lawoss.
+          Skript esbirka.py dostává pořadí hledání klíče ESBIRKA_ENV_FILE, ~/.config/esbirka/esbirka.env,
+          ~/.claude/esbirka.env jako textovou náhradu (viz ESBIRKA_PY_SUBS), takže cíl slv zůstává beze změny.
+Zbytek metodiky zůstává 1:1 se zdrojem.
+
+Spuštění: python3 slv/build.py [--target slv|lawoss] [--check] [--out DIR]
+  --check  vygeneruje výstup do dočasného adresáře a selže, pokud se pracovní strom liší
+  --out    zapíše výstup do DIR místo do pracovního stromu
 Vzor: cowork-evolio/build.py na větvi cowork-evolio.
 """
+import argparse
 import json
 import re
+import shutil
 import subprocess
+import sys
+import tempfile
+from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Callable
 
 import yaml
 
@@ -184,22 +199,24 @@ ZDROJE = {
 }
 
 
-def build_marketplace():
+def build_marketplace(out):
     m = json.loads(exact(git_main(".claude-plugin/marketplace.json", MARKETPLACE_REF), JSON_EXACT))
     for p in m["plugins"]:
         p["description"] = en_description(p["description"])
     m["plugins"].insert(0, ZDROJE)
-    out = json.dumps(m, ensure_ascii=False, indent=2) + "\n"
-    assert not re.search(r"codexis|cdx", out, re.I), "marketplace.json zmiňuje CODEXIS"
-    (ROOT / ".claude-plugin" / "marketplace.json").write_text(out)
+    text = json.dumps(m, ensure_ascii=False, indent=2) + "\n"
+    assert not re.search(r"codexis|cdx", text, re.I), "marketplace.json zmiňuje CODEXIS"
+    dest = out / ".claude-plugin" / "marketplace.json"
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(text)
 
 
-def main():
+def build_slv(target, out):
     assert "__SAGASU_MAP__" not in SAGASU_MAP, "doplň SAGASU_MAP z tools/list"
-    paths = subprocess.run(["git", "ls-tree", "-r", "--name-only", SOURCE_REF, "plugins"], cwd=ROOT,
+    paths = subprocess.run(["git", "ls-tree", "-r", "--name-only", target.source_ref, "plugins"], cwd=ROOT,
                            check=True, capture_output=True, text=True).stdout.split()
     n = 0
-    paths = [(p, SOURCE_REF) for p in paths] + [
+    paths = [(p, target.source_ref) for p in paths] + [
         (f"plugins/{s}/skills/{s}/SKILL.md", ref) for s, ref in EXTRA.items()]
     for path, ref in sorted(p for p in paths if re.fullmatch(r"plugins/[^/]+/skills/[^/]+/SKILL.md", p[0])):
         slug = path.split("/")[1]
@@ -208,23 +225,346 @@ def main():
         md = build_domain(path, ref)
         yaml.safe_load(split(md)[0])  # frontmatter musí jít naparsovat
         assert not re.search(r"codexis|cdx", md, re.I), f"{slug}: zbyla zmínka o CODEXIS/cdx"
-        (ROOT / path).parent.mkdir(parents=True, exist_ok=True)
-        (ROOT / path).write_text(md)
-        pj = ROOT / "plugins" / slug / ".claude-plugin" / "plugin.json"
+        (out / path).parent.mkdir(parents=True, exist_ok=True)
+        (out / path).write_text(md)
+        pj = out / "plugins" / slug / ".claude-plugin" / "plugin.json"
         meta = json.loads(exact(git_main(f"plugins/{slug}/.claude-plugin/plugin.json", ref), JSON_EXACT))
         meta["description"] = en_description(meta["description"])
-        out = json.dumps(meta, ensure_ascii=False, indent=2) + "\n"
-        assert not re.search(r"codexis|cdx", out, re.I), f"{slug}: plugin.json zmiňuje CODEXIS"
+        text = json.dumps(meta, ensure_ascii=False, indent=2) + "\n"
+        assert not re.search(r"codexis|cdx", text, re.I), f"{slug}: plugin.json zmiňuje CODEXIS"
         pj.parent.mkdir(parents=True, exist_ok=True)
-        pj.write_text(out)
-        icon = ROOT / "plugins" / slug / "icon.svg"
+        pj.write_text(text)
+        icon = out / "plugins" / slug / "icon.svg"
         if not icon.exists():
             icon.write_text(git_main(f"plugins/{slug}/icon.svg", ref))
         n += 1
     unused = [r["old"][:80] for r, n in zip(RULES, USED) if not n]
     assert not unused, f"pravidla bez shody: {unused}"
-    build_marketplace()
+    build_marketplace(out)
     print(n, "skillů zapsáno do plugins/")
+
+
+LAWOSS_ZDROJE_UUID = "91100802-dd25-4592-9242-add64572e16f"
+
+LAWOSS_TOOLS_BLOCK = (
+    "**Názvy nástrojů.** Nástroje serverů SLV a Sagasu jsou v tomto textu uvedeny holým jménem "
+    "(`search_decisions`, `firma_vyhledat`). V LAWOSS jsou nástroje konektorů dostupné uvnitř nástroje `execute`; "
+    "server má v názvu `slv`, resp. `sagasu` (např. `…-slv-…`). Pokud přesné jméno neznáš, vyhledej nástroj "
+    "podle holého jména v katalogu Code Mode."
+)
+SOURCE_ANCHOR = "\n\nVýpočty Sagasu (úrok z prodlení"
+
+ZDROJE_I18N = {
+    "cs": {
+        "displayName": "Zdroje: SLV, e-Sbírka a Sagasu",
+        "description": "Prameny pro české právní skilly: judikatura a předpisy ze SLV (Salvia), úřední znění předpisů k rozhodnému dni z e-Sbírky a rejstříky, insolvence a kalkulačky ze Sagasu.",
+        "tagLabels": {"legal": "Právo", "czech": "Česko", "sources": "Zdroje"},
+    },
+    "sk": {
+        "displayName": "Zdroje: SLV, e-Sbírka a Sagasu",
+        "description": "Pramene pre české právne skilly: judikatúra a predpisy zo SLV (Salvia), úradné znenie predpisov k rozhodnému dňu z e-Sbírky a registre, insolvencie a kalkulačky zo Sagasu.",
+        "tagLabels": {"legal": "Právo", "czech": "Česko", "sources": "Zdroje"},
+    },
+    "en": {
+        "displayName": "Sources: SLV, e-Sbírka and Sagasu",
+        "description": "Sources for the Czech legal skills: case law and legislation from SLV (Salvia), official statute versions at a given date from e-Sbírka, and registries, insolvency data and calculators from Sagasu.",
+        "tagLabels": {"legal": "Law", "czech": "Czech Republic", "sources": "Sources"},
+    },
+}
+
+LAWOSS_SKILL_SUBS = [
+    (SOURCE_ANCHOR, "\n\n" + LAWOSS_TOOLS_BLOCK + SOURCE_ANCHOR),
+    ("(`/esbirka` z pluginu", "(skill `esbirka` z pluginu"),
+]
+
+ESBIRKA = "plugins/zdroje-slv/skills/esbirka/"
+ESBIRKA_PY_SUBS = [
+    ("(klíč v ~/.claude/esbirka.env)", "(klíč v env souboru, viz ENV_CANDIDATES)"),
+    ('ENV_FILE = os.path.expanduser("~/.claude/esbirka.env")',
+     'ENV_CANDIDATES = [\n'
+     '    os.path.expanduser(os.environ.get("ESBIRKA_ENV_FILE", "")),\n'
+     '    os.path.expanduser("~/.config/esbirka/esbirka.env"),\n'
+     '    os.path.expanduser(os.path.join("~", ".claude", "esbirka.env")),\n'
+     ']\n'
+     'ENV_FILE = next((p for p in ENV_CANDIDATES if p and os.path.exists(p)),\n'
+     '                ENV_CANDIDATES[0] or ENV_CANDIDATES[1])'),
+]
+ESBIRKA_ENV_PATH_SUBS = [
+    ("~/.claude/esbirka.env", "~/.config/esbirka/esbirka.env"),
+]
+LAWOSS_FILE_SUBS = {
+    "plugins/legal-general-cee/skills/legal-general-cee/SKILL.md": [
+        ("povolávej specializované subagenty nástrojem `Agent`.",
+         "povolávej specializované podagenty (task/subagent), pokud to hostitel umí."),
+        ("Prohlédni aktuální seznam skillů v systémovém promptu Claude Code a jejich popisy.",
+         "Prohlédni aktuální katalog skillů, který hostitel zpřístupňuje, a jejich popisy."),
+        ("načti nástrojem `Skill` alespoň příslušný dostupný oborový skill (plugin skill jako `<slug>:<slug>`, "
+         "např. `vymahani-pohledavek:vymahani-pohledavek`).",
+         "načti alespoň příslušný dostupný oborový skill podle jeho identifikátoru (např. `vymahani-pohledavek`) "
+         "způsobem, který hostitel nabízí („načti skill `<slug>`“)."),
+        ("použij nástroj `Agent` (subagent).",
+         "deleguj na podagenta (task/subagent), pokud to hostitel umí; jinak postupuj sekvenčně podle bodu 6."),
+    ],
+    ESBIRKA + "SKILL.md": [
+        ("`~/.claude/esbirka.env`, řádek `ESBIRKA_API_KEY=…`",
+         "soubor z `ESBIRKA_ENV_FILE`, jinak `~/.config/esbirka/esbirka.env`, řádek `ESBIRKA_API_KEY=…`"),
+        ("base directory, kterou Claude Code sdělí při načtení skillu", "base directory, kterou hostitel sdělí při načtení skillu"),
+        ("Skript používá pouze standardní knihovnu Pythonu 3 – žádné závislosti.\n",
+         "Skript používá pouze standardní knihovnu Pythonu 3 – žádné závislosti.\n\n"
+         "**Spouštění.** Skript spouštěj nástrojem hostitele pro příkazový řádek: "
+         "`python3 <adresář skillu>/scripts/esbirka.py …` (v LAWOSS je to `legalwork_shell`). "
+         "Není-li shell dostupný, načti veřejná data přímo z `https://e-sbirka.gov.cz/sbr-cache/...` "
+         "(cesty viz `reference/api.md`; v LAWOSS uvnitř nástroje `execute`).\n"),
+    ],
+    ESBIRKA + "scripts/esbirka.py": ESBIRKA_PY_SUBS,
+    ESBIRKA + "AGENTS.md": [
+        ("(Claude Code, Codex,", "(LAWOSS, Codex,"),
+        ("Klíč čte z `~/.claude/esbirka.env`; není-li,",
+         "Klíč čte ze souboru z `ESBIRKA_ENV_FILE`, jinak z `~/.config/esbirka/esbirka.env`; není-li,"),
+    ],
+    ESBIRKA + "esbirka.env.example": [
+        ("#     cp esbirka/esbirka.env.example ~/.claude/esbirka.env",
+         "#     mkdir -p ~/.config/esbirka\n#     cp esbirka/esbirka.env.example ~/.config/esbirka/esbirka.env"),
+        *ESBIRKA_ENV_PATH_SUBS,
+    ],
+    ESBIRKA + "README.md": [
+        (re.compile(r"## Instalace\n.*?(?=^Požadavky:)", re.S | re.M),
+         "## Instalace\n\nV LAWOSS se skill instaluje importem pluginu `zdroje-slv`; skript je pak v `scripts/esbirka.py` "
+         "v adresáři skillu a spouští se `python3 <adresář skillu>/scripts/esbirka.py …`.\n\n"),
+        ("python3 ~/.claude/esbirka.py", "python3 <adresář skillu>/scripts/esbirka.py"),
+        ("$HOME/.claude/esbirka.py", "<adresář skillu>/scripts/esbirka.py"),
+        ("/Users/…/.claude/esbirka.env", "/Users/…/.config/esbirka/esbirka.env"),
+        ("Klíč uložte do souboru `~/.claude/esbirka.env`:",
+         "Klíč uložte do souboru `~/.config/esbirka/esbirka.env` (adresář vytvořte `mkdir -p ~/.config/esbirka`, "
+         "jiné umístění určuje proměnná `ESBIRKA_ENV_FILE`):"),
+        ("Instrukce pro Claude Code", "Instrukce pro agenta"),
+        *ESBIRKA_ENV_PATH_SUBS,
+    ],
+}
+
+README_IMPORT = """
+## Import do LAWOSS
+
+1. V LAWOSS otevřete Nastavení → Integrace a zvolte import z GitHubu.
+2. Zadejte URL `https://github.com/LexaurinTheDog/riha-legal-plugins` a ref `lawoss`.
+3. Vyberte všech 52 pluginů: `zdroje-slv`, `legal-general-cee` a 50 oborových.
+4. Po importu přihlaste konektory `slv` a `sagasu` přes OAuth (Sagasu přes Google účet). SLV má v základu limit volání (viz mcp.slv.cz); Sagasu je od června 2026 zdarma.
+5. Volitelný API klíč e-Sbírky patří do souboru `~/.config/esbirka/esbirka.env` (`ESBIRKA_API_KEY=…`, chmod 600) nebo do souboru určeného proměnnou `ESBIRKA_ENV_FILE`. Bez klíče skill používá veřejnou cache portálu.
+
+Nástroje konektorů jsou v LAWOSS dostupné uvnitř nástroje `execute`; skilly je uvádějí holým jménem (`search_decisions`, `firma_vyhledat`).
+
+"""
+
+FORBIDDEN = [
+    re.compile(r"codexis|cdx", re.I),
+    re.compile(r"~/\.claude"),
+    re.compile(r"Claude Code"),
+    re.compile(r"@ak-rihova\.cz"),
+    re.compile(r"lhutnik"),
+]
+
+
+def apply_subs(text, subs, where):
+    for old, new in subs:
+        if isinstance(old, re.Pattern):
+            text, n = old.subn(lambda _: new, text)
+        else:
+            n = text.count(old)
+            text = text.replace(old, new)
+        assert n >= 1, f"{where}: náhrada bez shody: {str(old)[:70]}"
+    return text
+
+
+def sub_once(text, subs, where):
+    for old, _ in subs:
+        assert text.count(old) == 1, f"{where}: očekáván právě jeden výskyt: {old[:70]!r}"
+    return apply_subs(text, subs, where)
+
+
+def lawoss_readme(text):
+    head, sep, rest = text.partition("## Pluginy")
+    assert sep, "README: chybí oddíl Pluginy"
+    bullets = re.findall(r"^- \*\*.*$", head, re.M)
+    assert len(bullets) == 3, f"README: očekávány 3 odrážky zdrojů, nalezeno {len(bullets)}"
+    new_head = (
+        '<img src="icon.svg" width="56" alt="">\n\n'
+        "# riha-legal-plugins — varianta pro LAWOSS\n\n"
+        "Marketplace pluginů pro LAWOSS zaměřených na českou advokátní praxi. Tato větev (`lawoss`) obsahuje "
+        "**50 oborových právních skillů**, orchestrátor `legal-general-cee` a zdrojový plugin `zdroje-slv`. "
+        "Skilly pracují s veřejně dostupnými zdroji:\n\n"
+        + "\n".join(bullets)
+        + "\n\nVětev generuje `slv/build.py --target lawoss` z větve `slv-esbirka-sagasu`; ruční úpravy v `plugins/` "
+        "a v tomto README by další build přepsal. Shodu stromu s generátorem ověří "
+        "`python3 slv/build.py --target lawoss --check`.\n"
+        + README_IMPORT
+    )
+    rest, n = re.subn(r"^### `lhutnik`.*?(?=^## )", "", rest, flags=re.S | re.M)
+    assert n == 1, "README: oddíl lhutnik nenalezen"
+    return new_head + sep + rest
+
+
+def ordered(meta, first):
+    keys = [k for k in first if k in meta]
+    return {**{k: meta[k] for k in keys}, **{k: v for k, v in meta.items() if k not in keys}}
+
+
+PLUGIN_KEY_ORDER = ["uuid", "name", "version", "description", "icon", "author", "keywords", "license", "tags", "i18n", "skills"]
+
+
+def lawoss_plugin_json(meta):
+    meta.get("author", {}).pop("email", None)
+    meta["license"] = "Apache-2.0"
+    if meta["name"] == "zdroje-slv":
+        meta.update(uuid=LAWOSS_ZDROJE_UUID, icon="./icon.svg", tags=["legal", "czech", "sources"], i18n=ZDROJE_I18N)
+    return ordered(meta, PLUGIN_KEY_ORDER)
+
+
+def lawoss_marketplace(m, target):
+    m["plugins"] = [p for p in m["plugins"] if p["name"] not in target.exclude_plugins]
+    for i, p in enumerate(m["plugins"]):
+        if p["name"] == "zdroje-slv":
+            m["plugins"][i] = ordered({**p, "uuid": LAWOSS_ZDROJE_UUID, "i18n": ZDROJE_I18N},
+                                      ["uuid", "name", "description", "source", "category", "i18n", "icon"])
+    return m
+
+
+def dump(obj):
+    return json.dumps(obj, ensure_ascii=False, indent=2) + "\n"
+
+
+def check_lawoss(out, target):
+    text_files = [p for p in out.rglob("*") if p.is_file() and "__pycache__" not in p.parts]
+    for f in text_files:
+        try:
+            txt = f.read_text()
+        except UnicodeDecodeError:
+            continue
+        for rx in FORBIDDEN:
+            assert not rx.search(txt), f"{f.relative_to(out)}: zakázaný výraz {rx.pattern!r}"
+    skills = sorted(out.glob("plugins/*/skills/*/SKILL.md"))
+    for f in skills:
+        yaml.safe_load(split(f.read_text())[0])
+        if "zdroje-slv" not in f.parts:
+            assert f.read_text().count(LAWOSS_TOOLS_BLOCK) == 1, f"{f.relative_to(out)}: blok názvů nástrojů != 1×"
+    m = json.loads((out / ".claude-plugin" / "marketplace.json").read_text())
+    assert len(m["plugins"]) == target.plugin_count, f"marketplace: {len(m['plugins'])} pluginů"
+    for p in m["plugins"]:
+        d = out / p["source"]
+        assert d.is_dir(), f"marketplace: chybí {p['source']}"
+        assert json.loads((d / ".claude-plugin" / "plugin.json").read_text())["name"] == p["name"]
+    assert len(skills) == target.plugin_count, f"počet SKILL.md: {len(skills)}"
+
+
+def build_derived(target, out):
+    archive = subprocess.run(["git", "archive", target.source_ref, *target.managed], cwd=ROOT,
+                             check=True, capture_output=True).stdout
+    subprocess.run(["tar", "-xf", "-", "-C", str(out)], input=archive, check=True)
+    for slug in target.exclude_plugins:
+        shutil.rmtree(out / "plugins" / slug)
+    for f in sorted(out.glob("plugins/*/skills/*/SKILL.md")):
+        rel = str(f.relative_to(out))
+        txt = f.read_text()
+        if "zdroje-slv" not in f.parts:
+            txt = sub_once(txt, target.skill_subs, rel)
+        f.write_text(txt)
+    for rel, subs in target.file_subs.items():
+        f = out / rel
+        f.write_text(apply_subs(f.read_text(), subs, rel))
+    for f in sorted(out.glob("plugins/*/.claude-plugin/plugin.json")):
+        f.write_text(dump(target.plugin_json(json.loads(f.read_text()))))
+    mp = out / ".claude-plugin" / "marketplace.json"
+    mp.write_text(dump(target.marketplace(json.loads(mp.read_text()), target)))
+    (out / "README.md").write_text(target.readme((out / "README.md").read_text()))
+    check_lawoss(out, target)
+    print(len(list(out.glob("plugins/*/skills/*/SKILL.md"))), "skillů odvozeno z", target.source_ref)
+
+
+@dataclass(frozen=True)
+class Target:
+    source_ref: str
+    build: Callable
+    managed: tuple = ("plugins", ".claude-plugin")
+    exhaustive: bool = False
+    exclude_plugins: frozenset = frozenset()
+    skill_subs: tuple = ()
+    file_subs: dict = field(default_factory=dict)
+    plugin_json: Callable = None
+    marketplace: Callable = None
+    readme: Callable = None
+    plugin_count: int = 0
+
+
+TARGETS = {
+    "slv": Target(source_ref=SOURCE_REF, build=build_slv),
+    "lawoss": Target(
+        source_ref="origin/slv-esbirka-sagasu",
+        build=build_derived,
+        managed=("plugins", ".claude-plugin", "README.md"),
+        exhaustive=True,
+        exclude_plugins=frozenset({"lhutnik"}),
+        skill_subs=tuple(LAWOSS_SKILL_SUBS),
+        file_subs=LAWOSS_FILE_SUBS,
+        plugin_json=lawoss_plugin_json,
+        marketplace=lawoss_marketplace,
+        readme=lawoss_readme,
+        plugin_count=52,
+    ),
+}
+
+
+def tracked_files(base, managed):
+    for m in managed:
+        p = base / m
+        for f in ([p] if p.is_file() else sorted(p.rglob("*")) if p.exists() else []):
+            if f.is_file() and "__pycache__" not in f.parts:
+                yield f.relative_to(base)
+
+
+def diff_trees(stage, dest, target):
+    generated = set(tracked_files(stage, target.managed))
+    problems = [f"{f}: {'chybí' if not (dest / f).exists() else 'liší se'}" for f in sorted(generated)
+                if not (dest / f).exists() or (dest / f).read_bytes() != (stage / f).read_bytes()]
+    if target.exhaustive:
+        problems += [f"{f}: navíc" for f in sorted(set(tracked_files(dest, target.managed)) - generated)]
+    return problems
+
+
+def sync(stage, dest, target):
+    for f in set(tracked_files(dest, target.managed)) - set(tracked_files(stage, target.managed)):
+        (dest / f).unlink()
+    for m in target.managed:
+        for d in sorted((dest / m).rglob("*"), reverse=True) if (dest / m).is_dir() else []:
+            if d.is_dir() and not any(d.iterdir()):
+                d.rmdir()
+    for f in tracked_files(stage, target.managed):
+        (dest / f).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(stage / f, dest / f)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--target", choices=sorted(TARGETS), default="slv")
+    ap.add_argument("--check", action="store_true", help="vygeneruje do dočasného adresáře a selže při rozdílu")
+    ap.add_argument("--out", type=Path, help="zapíše výstup do DIR místo do pracovního stromu")
+    args = ap.parse_args(argv)
+    target = TARGETS[args.target]
+    dest = args.out or ROOT
+    if args.check:
+        with tempfile.TemporaryDirectory() as tmp:
+            stage = Path(tmp)
+            target.build(target, stage)
+            problems = diff_trees(stage, dest, target)
+        if problems:
+            print("\n".join(problems), file=sys.stderr)
+            sys.exit(f"--check: {len(problems)} rozdílů proti generátoru ({args.target})")
+        print(f"--check: strom odpovídá generátoru ({args.target})")
+    elif target.exhaustive:
+        with tempfile.TemporaryDirectory() as tmp:
+            stage = Path(tmp)
+            target.build(target, stage)
+            sync(stage, dest, target)
+    else:
+        target.build(target, dest)
 
 
 if __name__ == "__main__":
